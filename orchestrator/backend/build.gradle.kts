@@ -35,8 +35,15 @@ dependencies {
     implementation("com.github.victools:jsonschema-module-jackson:4.38.0")
     // Jira renders wiki markup, not markdown; this converts comment bodies on the way out.
     implementation("com.vladsch.flexmark:flexmark-jira-converter:0.64.8")
+    // Kubernetes runtime. The JDK HTTP client avoids Vert.x, whose Netty 4.1
+    // clashes with the Netty 4.2 that Spring Boot manages.
+    implementation("io.fabric8:kubernetes-client:7.9.0") {
+        exclude(group = "io.fabric8", module = "kubernetes-httpclient-vertx")
+    }
+    implementation("io.fabric8:kubernetes-httpclient-jdk:7.9.0")
 
     testImplementation("org.springframework.boot:spring-boot-starter-test")
+    testImplementation("io.fabric8:kubernetes-server-mock:7.9.0")
 }
 
 spotless {
