@@ -59,6 +59,12 @@ public interface ContainerRuntime {
     /** Run a command and return its raw stdout; throws when it exits non-zero or times out. */
     byte[] execForBytes(String name, List<String> command, Duration timeout);
 
+    /**
+     * Copy the contents of a local directory (on the orchestrator's own filesystem) into
+     * {@code destination} in the container, creating it if needed. Throws when the copy fails.
+     */
+    void copyInto(String name, java.nio.file.Path sourceDir, String destination);
+
     /** Stop and delete the container and anything that belongs only to it. */
     void remove(String name);
 }

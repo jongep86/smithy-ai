@@ -210,7 +210,7 @@ public class ContainerService {
             // adopt it as it is — without the skills it was promised. Take it
             // down so that attempt builds a complete one instead.
             log.warn("Removing container {} after its Claude configuration could not be installed", name);
-            docker.run(List.of("rm", "-f", name));
+            runtime.remove(name);
             throw e;
         }
     }
@@ -221,7 +221,7 @@ public class ContainerService {
      *
      * <p>Under {@code /root/.claude}, not under the workspace: the workspace is
      * the cloned repository, and anything dropped there would be committed by
-     * the next "commit your changes" turn. Copied by the docker CLI from this
+     * the next "commit your changes" turn. Copied by the container runtime from this
      * process's own filesystem, which is where the operator mounted the
      * directory; the daemon never needs a host path. Done once, at creation —
      * a container that outlives an update to the directory keeps what it had.
@@ -242,15 +242,7 @@ public class ContainerService {
             );
             return;
         }
-        var prepare = docker.run(List.of("exec", name, "mkdir", "-p", CLAUDE_HOME));
-        if (prepare.exitCode() != 0) {
-            throw new RuntimeException("Failed to prepare " + CLAUDE_HOME + " on " + name + ": " + prepare.stderr());
-        }
-        // "dir/." copies the directory's contents, not the directory itself.
-        var copy = docker.run(List.of("cp", source + "/.", name + ":" + CLAUDE_HOME));
-        if (copy.exitCode() != 0) {
-            throw new RuntimeException("Failed to copy Claude configuration into " + name + ": " + copy.stderr());
-        }
+        runtime.copyInto(name, source, CLAUDE_HOME);
         log.info("Installed Claude configuration from {} into {}:{}", claudeConfigDir, name, CLAUDE_HOME);
     }
 

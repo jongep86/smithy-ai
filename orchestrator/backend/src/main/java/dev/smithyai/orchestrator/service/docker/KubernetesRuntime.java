@@ -138,6 +138,27 @@ public class KubernetesRuntime implements ContainerRuntime {
     }
 
     @Override
+    public void copyInto(String name, java.nio.file.Path sourceDir, String destination) {
+        String id = KubernetesNames.objectName(name);
+        boolean ok;
+        try {
+            // Streams a tar over exec; the task image has tar.
+            ok = client
+                .pods()
+                .inNamespace(namespace)
+                .withName(podName(id))
+                .inContainer(CONTAINER)
+                .dir(destination)
+                .upload(sourceDir);
+        } catch (KubernetesClientException e) {
+            throw new RuntimeException("Failed to copy " + sourceDir + " into " + name + ": " + e.getMessage(), e);
+        }
+        if (!ok) {
+            throw new RuntimeException("Failed to copy " + sourceDir + " into " + name);
+        }
+    }
+
+    @Override
     public void remove(String name) {
         String id = KubernetesNames.objectName(name);
         try {

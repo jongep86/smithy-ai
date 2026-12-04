@@ -167,6 +167,19 @@ public class DockerRuntime implements ContainerRuntime {
     }
 
     @Override
+    public void copyInto(String name, java.nio.file.Path sourceDir, String destination) {
+        var prepare = docker.run(List.of("exec", name, "mkdir", "-p", destination));
+        if (prepare.exitCode() != 0) {
+            throw new RuntimeException("Failed to prepare " + destination + " on " + name + ": " + prepare.stderr());
+        }
+        // "dir/." copies the directory's contents, not the directory itself.
+        var copy = docker.run(List.of("cp", sourceDir + "/.", name + ":" + destination));
+        if (copy.exitCode() != 0) {
+            throw new RuntimeException("Failed to copy " + sourceDir + " into " + name + ": " + copy.stderr());
+        }
+    }
+
+    @Override
     public void remove(String name) {
         docker.run(List.of("stop", name));
         docker.run(List.of("rm", "-f", name));
