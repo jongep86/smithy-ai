@@ -224,5 +224,8 @@ class FakeTurnRuntime implements ContainerRuntime {
     }
 
     @Override
+    public void copyInto(String name, java.nio.file.Path sourceDir, String destination) {}
+
+    @Override
     public void remove(String name) {}
 }

@@ -168,6 +168,11 @@ public class SandboxRuntime implements ContainerRuntime {
     }
 
     @Override
+    public void copyInto(String name, java.nio.file.Path sourceDir, String destination) {
+        pods.copyInto(podName(KubernetesNames.objectName(name)), sourceDir, destination);
+    }
+
+    @Override
     public void remove(String name) {
         String id = KubernetesNames.objectName(name);
         try {

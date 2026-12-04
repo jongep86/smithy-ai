@@ -56,7 +56,8 @@ public record RuntimeConfig(DockerRuntimeConfig docker, KubernetesRuntimeConfig 
         String runtimeClassName,
         Map<String, String> nodeSelector,
         Integer maxLifetime,
-        String failedPodPolicy
+        String failedPodPolicy,
+        String claudeConfigDir
     ) {
         public static final String STATEFULSET = "statefulset";
         public static final String SANDBOX = "sandbox";
@@ -74,6 +75,44 @@ public record RuntimeConfig(DockerRuntimeConfig docker, KubernetesRuntimeConfig 
             backend = backend == null || backend.isBlank() ? STATEFULSET : backend.strip().toLowerCase();
             if (maxLifetime != null && maxLifetime <= 0) maxLifetime = null;
             if (failedPodPolicy != null && failedPodPolicy.isBlank()) failedPodPolicy = null;
+        }
+
+        /** The shape before the Claude configuration directory. */
+        public KubernetesRuntimeConfig(
+            String namespace,
+            String taskImage,
+            String storageClass,
+            String volumeSize,
+            List<String> caches,
+            String cacheSize,
+            String cacheAccessMode,
+            List<String> imagePullSecrets,
+            Map<String, Map<String, String>> resources,
+            Integer startTimeout,
+            String backend,
+            String runtimeClassName,
+            Map<String, String> nodeSelector,
+            Integer maxLifetime,
+            String failedPodPolicy
+        ) {
+            this(
+                namespace,
+                taskImage,
+                storageClass,
+                volumeSize,
+                caches,
+                cacheSize,
+                cacheAccessMode,
+                imagePullSecrets,
+                resources,
+                startTimeout,
+                backend,
+                runtimeClassName,
+                nodeSelector,
+                maxLifetime,
+                failedPodPolicy,
+                null
+            );
         }
 
         /** The shape before the sandbox backend: StatefulSets, no runtime class, no expiry. */
@@ -100,6 +139,7 @@ public record RuntimeConfig(DockerRuntimeConfig docker, KubernetesRuntimeConfig 
                 imagePullSecrets,
                 resources,
                 startTimeout,
+                null,
                 null,
                 null,
                 null,

@@ -72,6 +72,11 @@ record DyingRuntime(ContainerRuntime delegate, AtomicBoolean dead) implements Co
     }
 
     @Override
+    public void copyInto(String name, java.nio.file.Path sourceDir, String destination) {
+        delegate.copyInto(name, sourceDir, destination);
+    }
+
+    @Override
     public void remove(String name) {
         delegate.remove(name);
     }

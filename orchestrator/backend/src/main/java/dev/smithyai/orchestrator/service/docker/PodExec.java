@@ -49,6 +49,25 @@ final class PodExec {
         this.namespace = namespace;
     }
 
+    /** Copy a local directory's contents into the task container; streams a tar, so the image needs tar. */
+    void copyInto(String pod, java.nio.file.Path sourceDir, String destination) {
+        boolean ok;
+        try {
+            ok = client
+                .pods()
+                .inNamespace(namespace)
+                .withName(pod)
+                .inContainer(CONTAINER)
+                .dir(destination)
+                .upload(sourceDir);
+        } catch (io.fabric8.kubernetes.client.KubernetesClientException e) {
+            throw new RuntimeException("Failed to copy " + sourceDir + " into " + pod + ": " + e.getMessage(), e);
+        }
+        if (!ok) {
+            throw new RuntimeException("Failed to copy " + sourceDir + " into " + pod);
+        }
+    }
+
     ExecResult exec(
         String pod,
         List<String> command,

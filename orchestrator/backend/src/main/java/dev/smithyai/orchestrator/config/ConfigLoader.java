@@ -77,7 +77,8 @@ public class ConfigLoader {
                 "docker",
                 "smithy-net",
                 value(kubernetes.taskImage(), "claude-task-default:latest"),
-                String.join(",", kubernetes.caches())
+                String.join(",", kubernetes.caches()),
+                value(kubernetes.claudeConfigDir(), "")
             );
         }
         var docker = config.runtime() == null ? null : config.runtime().docker();
