@@ -27,7 +27,7 @@ RUN ./gradlew :backend:bootJar --no-daemon -x test -x spotlessCheck
 FROM eclipse-temurin:25-jre
 # Only the docker CLI is needed (the engine is reached via the mounted socket);
 # copying the static binary avoids apt, which fails on hosts without port-80 egress.
-COPY --from=docker:28-cli /usr/local/bin/docker /usr/local/bin/docker
+COPY --from=docker:29-cli /usr/local/bin/docker /usr/local/bin/docker
 WORKDIR /app
 COPY --from=build /build/backend/build/libs/*.jar app.jar
 COPY orchestrator/backend/src/main/resources/orchestrator.yml /config/orchestrator.yml
