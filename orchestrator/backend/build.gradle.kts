@@ -2,7 +2,7 @@ import org.springframework.boot.gradle.plugin.SpringBootPlugin
 
 plugins {
     java
-    id("org.springframework.boot") version "4.0.8"
+    id("org.springframework.boot") version "4.0.10"
     id("com.diffplug.spotless") version "7.0.3"
 }
 
@@ -26,7 +26,7 @@ dependencies {
     // Spring Boot 4 moved integration auto-config out of spring-boot-autoconfigure
     // into per-technology modules; without this Flyway silently never runs.
     implementation("org.springframework.boot:spring-boot-flyway")
-    implementation("com.hubspot.jinjava:jinjava:2.8.3")
+    implementation("com.hubspot.jinjava:jinjava:2.8.5")
     implementation("com.fasterxml.jackson.core:jackson-databind")
     implementation("com.fasterxml.jackson.datatype:jackson-datatype-jsr310")
     implementation("com.fasterxml.jackson.dataformat:jackson-dataformat-yaml")
@@ -44,6 +44,11 @@ dependencies {
 
     testImplementation("org.springframework.boot:spring-boot-starter-test")
     testImplementation("io.fabric8:kubernetes-server-mock:7.9.0")
+
+    constraints {
+        // jinjava 2.8.5 still pulls guava 33.3.1-jre, which has a HIGH CVE fixed in 33.7.2.
+        implementation("com.google.guava:guava:33.7.2-jre")
+    }
 }
 
 spotless {
